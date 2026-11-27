@@ -18,7 +18,7 @@ from typing import Any, Callable
 import numpy as np
 from craterview import (ConnectionFailed, CraterView, CraterViewError, Job, JobFailed, RateLimited,
                         TimedOut, new_idempotency_key)
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 KEY_VARIABLE = "CV_API_KEY"
 KEY_FILE = "api_key.txt"
@@ -207,7 +207,11 @@ def encode(frame: np.ndarray) -> bytes:
 
 def decode(data: bytes) -> np.ndarray:
     """A result, as ComfyUI holds an image. ComfyUI's images have no alpha channel."""
-    with Image.open(BytesIO(data)) as image:
+    # Pillow's PNG reader rather than `Image.open`. A result is always a PNG: the node sends one
+    # and leaves the file type at its default, which keeps it. `Image.open` warns past about
+    # 89 MP and refuses past about 179 MP, which the largest results pass, and that ceiling is
+    # one setting for the whole ComfyUI process, so it is ComfyUI's to set and is left alone.
+    with PngImagePlugin.PngImageFile(BytesIO(data)) as image:
         return np.asarray(image.convert("RGB"), dtype=np.float32) / 255.0
 
 

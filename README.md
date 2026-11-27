@@ -88,6 +88,10 @@ workflow saved in API format keeps working too, because every setting is optiona
 - **A setting left at its starting value is not sent,** so the model's own default applies. To set
   a result's size, change one of `scale`, `width` or `height`. Changing two is refused.
 - **To work on part of an image, crop it first** with an image node.
+- **Every result is marked as made or changed by CraterView.ai.** ComfyUI holds an image as
+  pixels, so the invisible watermark in them reaches what ComfyUI saves, while the result file's
+  Content Credential and XMP record do not. A result passed into a second node is marked over
+  its earlier mark.
 - **If ComfyUI starts with no network,** it uses the last model list it read. On a first start with
   no network, the nodes load the next time it starts with one.
 - **Images leave your machine.** See the [privacy policy](https://craterview.ai/privacy) for what
